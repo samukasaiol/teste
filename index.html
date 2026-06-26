@@ -248,8 +248,8 @@
       <p class="sub" style="line-height:1.8;">
         1. Escolha seu nome tático e clica em <b>CRIAR SALA</b>, digita um código (ex: BRAVO1) e entra.<br><br>
         2. Manda esse <b>mesmo arquivo HTML</b> pro seu amigo.<br><br>
-        3. Ele escolhe o nome dele no PC dele, escolhe <b>ENTRAR NA SALA</b>, digita o <b>mesmo código</b> e entra.<br><br>
-        4. Pronto — conexão direta sem servidores intermediários.<br><br>
+        3. Se não conectar devido ao firewall de vocês (Wi-Fi restrito), usem o **Radmin VPN** ou **Hamachi** na mesma sala local virtual.<br><br>
+        4. Ele escolhe o nome dele, escolhe <b>ENTRAR NA SALA</b>, digita o <b>mesmo código</b> e entra.<br><br>
       </p>
       <button class="btn-main" id="backFromHow" style="margin-top:20px;">VOLTAR</button>
     </div>
@@ -581,7 +581,7 @@ function initThreeEngine() {
       const ox = (Math.random() - 0.5) * 2.2;
       const oz = (Math.random() - 0.5) * 2.2;
       const s = 1.0 + Math.random() * 0.4;
-      addBox(x + ox, s/2, z + oz, s, s, s, matCrate);
+      addBox(x + ox, s / 2, z + oz, s, s, s, matCrate);
     }
   }
   spawnCrates(-22, -22);
@@ -611,7 +611,6 @@ function buildOpponentSoldier() {
   const matHelmet = new THREE.MeshStandardMaterial({color: 0x2e352b, roughness: 0.7}); 
   const matGunOpp = new THREE.MeshStandardMaterial({color: 0x050505, roughness: 0.6});
   
-  // CORREÇÃO: Variável bootMat instanciada localmente de forma segura
   const bootMat = new THREE.MeshStandardMaterial({color: 0x151515});
 
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.65, 0.28), matVest);
@@ -626,7 +625,7 @@ function buildOpponentSoldier() {
   rightArm.position.set(0.31, 0.95, 0.08);
   oppGroup.add(rightArm);
 
-  // CORREÇÃO DEFINITIVA: Cabeça e Capacete declarados de forma segura e instanciados localmente
+  // Sincronização e instanciamento seguro de cabeça e capacete
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), matSkin);
   head.position.y = 1.35;
   oppGroup.add(head);
@@ -716,6 +715,9 @@ function buildM4Procedural() {
   
   camera.add(gunHolder); 
 }
+
+const tracers = []; 
+const particles = []; 
 
 function spawnBulletTracer(startPos, endPos) {
   const distance = startPos.distanceTo(endPos);
@@ -931,6 +933,11 @@ function tryShoot(now) {
   muzzleLight.intensity = 2.5;
   setTimeout(() => muzzleLight.intensity = 0, 45);
 
+  // CORREÇÃO: Raycaster instanciado e pré-configurado com segurança de início gráfico
+  if (!raycaster) {
+    raycaster = new THREE.Raycaster();
+    raycaster.far = 200;
+  }
   raycaster.setFromCamera({x: 0, y: 0}, camera);
 
   let targetEndPos = new THREE.Vector3().copy(raycaster.ray.direction).multiplyScalar(150).add(camera.position);
@@ -1249,7 +1256,7 @@ function setupConnection() {
     keys[e.key.toLowerCase()] = false;
   });
 
-  // CORREÇÃO DEFINITIVA: Sincronização e escuta de cliques do mouse globalizados
+  // Sincronização e escuta de cliques do mouse globalizados
   document.addEventListener('mousedown', e => {
     if (e.button === 0) mouseDown = true; 
     if (e.button === 2) isADS = true; 
